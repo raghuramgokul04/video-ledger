@@ -174,6 +174,9 @@ Your Video Ledger application is now live and fully operational!
 
 ## Troubleshooting: profile photos / Storage
 
+- **Health check:** run `supabase_check.sql` in the SQL Editor. It only reads, and shows user/profile/video counts,
+  the bucket settings and the storage policies, so you can see what is wrong before changing anything.
+
 - **Photos don't show / Storage looks empty:** re-run the whole `supabase_setup.sql` (it is safe to run again).
   It makes the `avatars` bucket public, sets a 2 MB / image-only limit, and fixes the storage policies.
 - **Photo chosen at sign-up never appears:** with **Confirm email** turned on there is no logged-in session
