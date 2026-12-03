@@ -38,6 +38,7 @@ CREATE INDEX IF NOT EXISTS profiles_full_name_idx    ON public.profiles(full_nam
 CREATE OR REPLACE FUNCTION public.handle_updated_at()
 RETURNS TRIGGER
 LANGUAGE plpgsql
+SET search_path = ''
 AS $$
 BEGIN
   NEW.updated_at = NOW();
@@ -81,6 +82,9 @@ BEGIN
 END;
 $$;
 
+-- Trigger-only function: nobody should call it through the API.
+REVOKE EXECUTE ON FUNCTION public.handle_new_user() FROM PUBLIC, anon, authenticated;
+
 DROP TRIGGER IF EXISTS on_auth_user_created ON auth.users;
 CREATE TRIGGER on_auth_user_created
   AFTER INSERT ON auth.users
@@ -102,22 +106,22 @@ DROP POLICY IF EXISTS "Users can insert own profile" ON public.profiles;
 CREATE POLICY "Users can insert own profile"
   ON public.profiles FOR INSERT
   TO authenticated
-  WITH CHECK (auth.uid() = id);
+  WITH CHECK ((select auth.uid()) = id);
 
 -- 3. Authenticated users can update ONLY their own profile
 DROP POLICY IF EXISTS "Users can update own profile" ON public.profiles;
 CREATE POLICY "Users can update own profile"
   ON public.profiles FOR UPDATE
   TO authenticated
-  USING (auth.uid() = id)
-  WITH CHECK (auth.uid() = id);
+  USING ((select auth.uid()) = id)
+  WITH CHECK ((select auth.uid()) = id);
 
 -- 4. Authenticated users can delete ONLY their own profile
 DROP POLICY IF EXISTS "Users can delete own profile" ON public.profiles;
 CREATE POLICY "Users can delete own profile"
   ON public.profiles FOR DELETE
   TO authenticated
-  USING (auth.uid() = id);
+  USING ((select auth.uid()) = id);
 
 
 -- VIDEOS POLICIES:
@@ -132,22 +136,22 @@ DROP POLICY IF EXISTS "Users can insert own videos" ON public.videos;
 CREATE POLICY "Users can insert own videos"
   ON public.videos FOR INSERT
   TO authenticated
-  WITH CHECK (auth.uid() = user_id);
+  WITH CHECK ((select auth.uid()) = user_id);
 
 -- 3. Authenticated users can update ONLY their own video entries
 DROP POLICY IF EXISTS "Users can update own videos" ON public.videos;
 CREATE POLICY "Users can update own videos"
   ON public.videos FOR UPDATE
   TO authenticated
-  USING (auth.uid() = user_id)
-  WITH CHECK (auth.uid() = user_id);
+  USING ((select auth.uid()) = user_id)
+  WITH CHECK ((select auth.uid()) = user_id);
 
 -- 4. Authenticated users can delete ONLY their own video entries
 DROP POLICY IF EXISTS "Users can delete own videos" ON public.videos;
 CREATE POLICY "Users can delete own videos"
   ON public.videos FOR DELETE
   TO authenticated
-  USING (auth.uid() = user_id);
+  USING ((select auth.uid()) = user_id);
 
 -- ─── 8. STORAGE CONFIGURATION FOR AVATARS BUCKET ─────────────
 -- Create the avatars bucket, or FIX it if it already exists
@@ -176,7 +180,7 @@ CREATE POLICY "Users can upload their own avatar"
   TO authenticated
   WITH CHECK (
     bucket_id = 'avatars' AND
-    (storage.foldername(name))[1] = auth.uid()::text
+    (storage.foldername(name))[1] = (select auth.uid())::text
   );
 
 -- 3. Authenticated users can update their own avatar
@@ -187,11 +191,11 @@ CREATE POLICY "Users can update their own avatar"
   TO authenticated
   USING (
     bucket_id = 'avatars' AND
-    (storage.foldername(name))[1] = auth.uid()::text
+    (storage.foldername(name))[1] = (select auth.uid())::text
   )
   WITH CHECK (
     bucket_id = 'avatars' AND
-    (storage.foldername(name))[1] = auth.uid()::text
+    (storage.foldername(name))[1] = (select auth.uid())::text
   );
 
 -- 4. Authenticated users can delete their own avatar
@@ -202,7 +206,7 @@ CREATE POLICY "Users can delete their own avatar"
   TO authenticated
   USING (
     bucket_id = 'avatars' AND
-    (storage.foldername(name))[1] = auth.uid()::text
+    (storage.foldername(name))[1] = (select auth.uid())::text
   );
 
 -- ─── 9. SELF-SERVICE ACCOUNT DELETION ────────────────────────
