@@ -60,7 +60,9 @@ export default function TeamPage() {
             Team Roster
           </h1>
           <p className="text-sm text-vl-muted mt-1.5">
-            {profiles.length} registered editor{profiles.length !== 1 ? 's' : ''} · Click any card to view their ledger
+            {loading
+              ? 'Loading editors…'
+              : `${profiles.length} registered editor${profiles.length !== 1 ? 's' : ''} · Click any card to view their ledger`}
           </p>
         </div>
 

@@ -293,15 +293,17 @@ export default function LedgerView({ profileId, profile, isOwner, currentUser })
             {/* Video # / title: wraps to 2 lines (people type full titles here) instead of overflowing */}
             <button
               onClick={() => isOwner && startEdit(v)}
-              className={`font-mono font-semibold text-[13px] sm:text-sm text-left break-words line-clamp-3 sm:line-clamp-2 min-w-0 max-w-full sm:max-w-[55%] shrink-0 transition-colors ${isOwner ? 'text-vl-green hover:underline cursor-pointer' : 'text-vl-text cursor-default'}`}
+              className={`font-mono font-semibold text-[13px] sm:text-sm text-left break-words line-clamp-3 sm:line-clamp-2 min-w-0 max-w-full ${v.notes ? 'sm:max-w-[55%]' : ''} shrink-0 transition-colors ${isOwner ? 'text-vl-green hover:underline cursor-pointer' : 'text-vl-text cursor-default'}`}
               title={isOwner ? `Edit #${v.video_number}` : `#${v.video_number}`}
             >
               #{v.video_number}
             </button>
-            {/* Notes — same line on desktop */}
-            <span className="hidden sm:block flex-1 min-w-0 text-xs truncate text-vl-muted" title={v.notes || undefined}>
-              {v.notes || <span className="text-vl-subtle italic">—</span>}
-            </span>
+            {/* Notes — same line on desktop; without notes the title gets the full width */}
+            {v.notes && (
+              <span className="hidden sm:block flex-1 min-w-0 text-xs truncate text-vl-muted" title={v.notes}>
+                {v.notes}
+              </span>
+            )}
           </div>
           {/* Phones: date + notes on a second line, so the date is never hidden */}
           <div className="sm:hidden mt-0.5 min-w-0 text-[11px] leading-snug">
