@@ -289,11 +289,11 @@ export default function LedgerView({ profileId, profile, isOwner, currentUser })
     return (
       <div key={v.id} className="flex items-center gap-3 px-2 py-2.5 rounded-lg hover:bg-vl-elevated transition-colors group">
         <div className="flex-1 min-w-0">
-          <div className="flex items-baseline gap-3 min-w-0">
-            {/* Video # (long IDs truncate instead of pushing the row off-screen) */}
+          <div className="flex items-start gap-3 min-w-0">
+            {/* Video # / title: wraps to 2 lines (people type full titles here) instead of overflowing */}
             <button
               onClick={() => isOwner && startEdit(v)}
-              className={`font-mono text-sm font-semibold truncate text-left max-w-full sm:max-w-[45%] shrink-0 transition-colors ${isOwner ? 'text-vl-green hover:underline cursor-pointer' : 'text-vl-text cursor-default'}`}
+              className={`font-mono font-semibold text-[13px] sm:text-sm text-left break-words line-clamp-3 sm:line-clamp-2 min-w-0 max-w-full sm:max-w-[55%] shrink-0 transition-colors ${isOwner ? 'text-vl-green hover:underline cursor-pointer' : 'text-vl-text cursor-default'}`}
               title={isOwner ? `Edit #${v.video_number}` : `#${v.video_number}`}
             >
               #{v.video_number}
@@ -316,7 +316,7 @@ export default function LedgerView({ profileId, profile, isOwner, currentUser })
         </span>
 
         {/* Status badge */}
-        <span className={`${v.status === 'progress' ? 'badge-progress' : 'badge-done'} shrink-0`}>
+        <span className={`${v.status === 'progress' ? 'badge-progress' : 'badge-done'} shrink-0 !px-2 !text-[11px] sm:!px-2.5 sm:!text-xs`}>
           <span className={`w-1.5 h-1.5 rounded-full ${v.status==='progress' ? 'bg-amber-400' : 'bg-emerald-400'}`}/>
           {v.status === 'progress' ? 'In Progress' : 'Completed'}
         </span>
