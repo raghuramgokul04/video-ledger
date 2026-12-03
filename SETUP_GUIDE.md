@@ -185,3 +185,16 @@ Your Video Ledger application is now live and fully operational!
 - Files are stored as `avatars/<user id>/avatar-<timestamp>.<ext>`. In the dashboard open
   **Storage → avatars** and then the user's folder to see them.
 - **Delete my account** needs the `delete_my_account()` function from section 9 of the SQL script.
+
+---
+
+## Sign-up emails (important)
+
+Supabase's built-in email service only sends to members of your Supabase organisation, and only a few emails per hour.
+With **Confirm email** ON, a normal editor never receives the confirmation link and can never log in.
+
+Choose one:
+- **Confirm email OFF** (current setting): Authentication -> Sign In / Providers -> User Signups. Editors can sign up and use the app at once.
+- **Keep it ON** only after setting up your own email sender: Authentication -> Emails -> SMTP Settings (Resend, Brevo, etc. with your own domain).
+
+Current live settings: Site URL `https://video-ledger-seven.vercel.app`, Redirect URLs `/login` and `/reset-password`, Confirm email OFF.
