@@ -21,7 +21,7 @@ export default function ForgotPasswordPage() {
   }
 
   if (sent) return (
-    <div className="min-h-[calc(100vh-56px)] flex items-center justify-center px-4 py-12">
+    <div className="min-h-[calc(100dvh-56px)] flex items-center justify-center px-4 py-12">
       <div className="w-full max-w-sm">
         <div className="vl-card p-7 text-center">
           <div className="w-14 h-14 rounded-2xl bg-vl-green/12 border border-vl-green/25 flex items-center justify-center text-vl-green mx-auto mb-4">
@@ -38,7 +38,7 @@ export default function ForgotPasswordPage() {
   )
 
   return (
-    <div className="min-h-[calc(100vh-56px)] flex items-center justify-center px-4 py-12">
+    <div className="min-h-[calc(100dvh-56px)] flex items-center justify-center px-4 py-12">
       <div className="w-full max-w-sm">
         <div className="text-center mb-8">
           <div className="w-12 h-12 rounded-2xl bg-vl-green/12 border border-vl-green/25 flex items-center justify-center text-vl-green mx-auto mb-4">

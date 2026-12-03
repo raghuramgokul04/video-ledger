@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
+import { useAuth } from '../contexts/AuthContext'
+import LoadingSpinner from '../components/LoadingSpinner'
 import { Lock, AlertCircle, CheckCircle2 } from 'lucide-react'
 
 export default function ResetPasswordPage() {
@@ -10,6 +12,7 @@ export default function ResetPasswordPage() {
   const [error, setError]       = useState('')
   const [success, setSuccess]   = useState(false)
   const navigate = useNavigate()
+  const { user, loading: authLoading } = useAuth()
 
   async function handleSubmit(e) {
     e.preventDefault()
@@ -18,12 +21,36 @@ export default function ResetPasswordPage() {
     if (password.length < 6)    { setError('Minimum 6 characters.'); return }
     setLoading(true)
     const { error } = await supabase.auth.updateUser({ password })
-    if (error) { setError(error.message) } else { setSuccess(true); setTimeout(() => navigate('/login'), 2500) }
+    if (error) { setError(error.message) }
+    else {
+      // Sign out so they log in fresh with the new password.
+      await supabase.auth.signOut()
+      setSuccess(true)
+      setTimeout(() => navigate('/login'), 2500)
+    }
     setLoading(false)
   }
 
+  if (authLoading) return <LoadingSpinner text="Checking reset link…"/>
+
+  // Opening this page works only through the link in the reset email (it signs the user in).
+  if (!user && !success) return (
+    <div className="min-h-[calc(100dvh-56px)] flex items-center justify-center px-4 py-12">
+      <div className="w-full max-w-sm">
+        <div className="vl-card p-7 text-center">
+          <div className="w-14 h-14 rounded-2xl bg-red-950/40 border border-red-900/60 flex items-center justify-center text-red-300 mx-auto mb-4">
+            <AlertCircle size={26}/>
+          </div>
+          <h2 className="text-xl font-bold text-vl-text mb-2">Link expired or invalid</h2>
+          <p className="text-sm text-vl-muted mb-7">Open the newest reset email again, or ask for a new link.</p>
+          <Link to="/forgot-password" className="vl-btn-primary w-full py-2.5 justify-center">Send a new link</Link>
+        </div>
+      </div>
+    </div>
+  )
+
   if (success) return (
-    <div className="min-h-[calc(100vh-56px)] flex items-center justify-center px-4 py-12">
+    <div className="min-h-[calc(100dvh-56px)] flex items-center justify-center px-4 py-12">
       <div className="w-full max-w-sm">
         <div className="vl-card p-7 text-center">
           <div className="w-14 h-14 rounded-2xl bg-vl-green/12 border border-vl-green/25 flex items-center justify-center text-vl-green mx-auto mb-4">
@@ -38,7 +65,7 @@ export default function ResetPasswordPage() {
   )
 
   return (
-    <div className="min-h-[calc(100vh-56px)] flex items-center justify-center px-4 py-12">
+    <div className="min-h-[calc(100dvh-56px)] flex items-center justify-center px-4 py-12">
       <div className="w-full max-w-sm">
         <div className="text-center mb-8">
           <div className="w-12 h-12 rounded-2xl bg-vl-green/12 border border-vl-green/25 flex items-center justify-center text-vl-green mx-auto mb-4">

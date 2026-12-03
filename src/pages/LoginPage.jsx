@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate, Navigate } from 'react-router-dom'
+import { useAuth } from '../contexts/AuthContext'
 import { supabase } from '../lib/supabase'
 import { LogIn, AlertCircle } from 'lucide-react'
 
@@ -9,18 +10,32 @@ export default function LoginPage() {
   const [loading, setLoading]   = useState(false)
   const [error, setError]       = useState('')
   const navigate = useNavigate()
+  const { user } = useAuth()
 
   async function handleLogin(e) {
     e.preventDefault()
     setError('')
     setLoading(true)
-    const { error } = await supabase.auth.signInWithPassword({ email, password })
-    if (error) { setError(error.message) } else { navigate('/my-ledger') }
+    const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password })
+    if (error) {
+      setError(
+        /not confirmed/i.test(error.message)
+          ? 'Please confirm your email first — open the link we sent you (check spam too).'
+          : /invalid login/i.test(error.message)
+            ? 'Wrong email or password.'
+            : error.message
+      )
+      setLoading(false)
+      return
+    }
     setLoading(false)
+    navigate('/my-ledger')
   }
 
+  if (user) return <Navigate to="/my-ledger" replace />
+
   return (
-    <div className="min-h-[calc(100vh-56px)] flex items-center justify-center px-4 py-12">
+    <div className="min-h-[calc(100dvh-56px)] flex items-center justify-center px-4 py-12">
       <div className="w-full max-w-sm">
 
         {/* Logo mark */}

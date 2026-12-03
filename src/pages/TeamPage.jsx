@@ -14,15 +14,17 @@ export default function TeamPage() {
   const [search, setSearch]   = useState('')
   const [loading, setLoading] = useState(true)
   const [stats, setStats]     = useState({})
+  const [loadErr, setLoadErr] = useState('')
 
   useEffect(() => { fetchAll() }, [])
 
   async function fetchAll() {
     setLoading(true)
-    const { data: profileData } = await supabase
+    const { data: profileData, error: profErr } = await supabase
       .from('profiles')
       .select('*')
       .order('full_name', { ascending: true })
+    setLoadErr(profErr ? 'Could not load the team: ' + profErr.message : '')
 
     if (profileData) {
       setProfiles(profileData)
@@ -84,6 +86,12 @@ export default function TeamPage() {
       </div>
 
       {/* ── Content ── */}
+      {loadErr && (
+        <div className="mb-4 text-xs px-3 py-2.5 rounded-xl border bg-red-950/30 border-red-900/60 text-red-300 flex items-center justify-between gap-3">
+          <span>{loadErr}</span>
+          <button onClick={fetchAll} className="vl-btn-secondary text-xs py-1.5 px-3 shrink-0">Retry</button>
+        </div>
+      )}
       {loading ? (
         <LoadingSpinner text="Loading team..." />
       ) : filtered.length === 0 ? (
